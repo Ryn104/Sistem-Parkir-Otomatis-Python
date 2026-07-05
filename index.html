@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sistem Parkir Otomatis</title>
+
+<link rel="stylesheet" href="https://pyscript.net/releases/2025.11.2/core.css" />
+<script type="module" src="https://pyscript.net/releases/2025.11.2/core.js"></script>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          primary: '#0D47A1',
+          merah: '#D32F2F',
+          hijau: '#2E7D32',
+          hijaumuda: '#E8F5E9',
+          oranye: '#F57C00',
+          oranyemuda: '#FFF3E0',
+          birumuda: '#E3F2FD',
+          ungu: '#7B1FA2',
+          ungumuda: '#F3E5F5',
+          kosong: '#E0E0E0',
+          abuteks: '#6B7280',
+          bordercolor: '#E5E7EB',
+          bgapp: '#F3F4F6',
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  html, body { height: 100%; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+</style>
+</head>
+<body class="bg-bgapp text-gray-800 font-sans">
+
+<div class="max-w-[1900px] mx-auto p-3 sm:p-4 lg:p-5 min-h-screen lg:h-screen flex flex-col">
+
+  <div class="flex flex-col sm:flex-row justify-between sm:items-start gap-2 mb-4 flex-none">
+    <div>
+      <h1 class="text-xl sm:text-2xl lg:text-[28px] font-bold m-0">Sistem Parkir Otomatis</h1>
+      <p class="text-xs sm:text-sm text-abuteks mt-1">Ringkasan informasi area parkir</p>
+    </div>
+    <div id="jam-box" class="self-start sm:self-auto bg-white border border-bordercolor rounded-md px-4 py-2.5 text-xs sm:text-sm text-left sm:text-right leading-relaxed whitespace-pre-line">--:--:--</div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-4 flex-none">
+    <div class="relative overflow-hidden bg-white border border-bordercolor rounded-2xl p-4 sm:p-5 flex items-center gap-4 min-h-[100px] sm:min-h-[118px]">
+      <div class="w-14 h-14 sm:w-16 sm:h-16 min-w-[56px] sm:min-w-[64px] rounded-full flex items-center justify-center text-xl sm:text-2xl z-10 bg-birumuda text-primary">🚗</div>
+      <div class="z-10">
+        <span class="block text-sm text-abuteks">Total Mobil</span>
+        <span class="block text-2xl sm:text-[32px] font-bold leading-snug" id="val-mobil">0</span>
+        <span class="block text-xs text-abuteks">Kendaraan parkir</span>
+      </div>
+      <div class="absolute right-4 top-1/2 -translate-y-1/2 text-4xl sm:text-5xl text-[#EEF1F8] z-0 select-none">🚗</div>
+    </div>
+
+    <div class="relative overflow-hidden bg-white border border-bordercolor rounded-2xl p-4 sm:p-5 flex items-center gap-4 min-h-[100px] sm:min-h-[118px]">
+      <div class="w-14 h-14 sm:w-16 sm:h-16 min-w-[56px] sm:min-w-[64px] rounded-full flex items-center justify-center text-xl sm:text-2xl z-10 bg-hijaumuda text-hijau">🏍️</div>
+      <div class="z-10">
+        <span class="block text-sm text-abuteks">Total Motor</span>
+        <span class="block text-2xl sm:text-[32px] font-bold leading-snug" id="val-motor">0</span>
+        <span class="block text-xs text-abuteks">Kendaraan parkir</span>
+      </div>
+      <div class="absolute right-4 top-1/2 -translate-y-1/2 text-4xl sm:text-5xl text-[#EEF1F8] z-0 select-none">🏍️</div>
+    </div>
+
+    <div class="relative overflow-hidden bg-white border border-bordercolor rounded-2xl p-4 sm:p-5 flex items-center gap-4 min-h-[100px] sm:min-h-[118px]">
+      <div class="w-14 h-14 sm:w-16 sm:h-16 min-w-[56px] sm:min-w-[64px] rounded-full flex items-center justify-center text-xl sm:text-2xl z-10 bg-oranyemuda text-oranye">💰</div>
+      <div class="z-10">
+        <span class="block text-sm text-abuteks">Total Pendapatan</span>
+        <span class="block text-2xl sm:text-[32px] font-bold leading-snug" id="val-pendapatan">Rp0</span>
+        <span class="block text-xs text-abuteks">Hari ini</span>
+      </div>
+      <div class="absolute right-4 top-1/2 -translate-y-1/2 text-4xl sm:text-5xl text-[#EEF1F8] z-0 select-none">💰</div>
+    </div>
+
+    <div class="relative overflow-hidden bg-white border border-bordercolor rounded-2xl p-4 sm:p-5 flex items-center gap-4 min-h-[100px] sm:min-h-[118px]">
+      <div class="w-14 h-14 sm:w-16 sm:h-16 min-w-[56px] sm:min-w-[64px] rounded-full flex items-center justify-center text-xl sm:text-2xl z-10 bg-ungumuda text-ungu">🅿️</div>
+      <div class="z-10">
+        <span class="block text-sm text-abuteks">Slot Tersedia</span>
+        <span class="block text-2xl sm:text-[32px] font-bold leading-snug" id="val-slot">9 / 9</span>
+        <span class="block text-xs text-abuteks">Slot kosong</span>
+      </div>
+      <div class="absolute right-4 top-1/2 -translate-y-1/2 text-4xl sm:text-5xl text-[#EEF1F8] z-0 select-none">🅿️</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-[1.7fr_0.85fr_0.85fr_0.95fr] gap-3 sm:gap-4 mb-4 flex-none">
+
+    <div class="bg-white border border-bordercolor rounded-2xl p-4">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-sm font-bold m-0">Status Parkir</h2>
+        <div class="flex gap-3">
+          <span class="text-xs text-abuteks"><span class="text-primary mr-1">●</span>Mobil</span>
+          <span class="text-xs text-abuteks"><span class="text-hijau mr-1">●</span>Motor</span>
+          <span class="text-xs text-abuteks"><span class="text-kosong mr-1">●</span>Kosong</span>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3" id="lantai-container"></div>
+    </div>
+
+    <div class="bg-white border border-bordercolor rounded-2xl p-4 flex flex-col">
+      <div class="flex items-center gap-2 text-primary font-bold text-sm mb-3">
+        <span class="inline-flex items-center justify-center w-6 h-[22px] rounded bg-birumuda text-xs">🚗</span>Kendaraan Masuk
+      </div>
+      <label class="block text-xs mt-2 mb-1">Jenis Kendaraan</label>
+      <div class="flex gap-4 text-xs">
+        <label class="flex items-center gap-1"><input type="radio" name="jenis" value="Mobil" checked> Mobil</label>
+        <label class="flex items-center gap-1"><input type="radio" name="jenis" value="Motor"> Motor</label>
+      </div>
+      <label class="block text-xs mt-2 mb-1">Plat Nomor</label>
+      <input type="text" id="input-masuk" placeholder="cth: B 1234 ABC"
+             class="w-full border border-bordercolor rounded-md px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40" />
+      <button id="btn-masuk" class="w-full mt-4 lg:mt-auto lg:pt-3">
+        <span class="block w-full py-2.5 rounded-md font-bold text-xs text-white bg-primary hover:bg-blue-900 transition-colors">+ Tambahkan</span>
+      </button>
+    </div>
+
+    <div class="bg-white border border-bordercolor rounded-2xl p-4 flex flex-col">
+      <div class="flex items-center gap-2 text-merah font-bold text-sm mb-3">
+        <span class="inline-flex items-center justify-center w-6 h-[22px] rounded bg-[#FDECEA] text-xs">➡️</span>Kendaraan Keluar
+      </div>
+      <label class="block text-xs mt-2 mb-1">Cari Plat Nomor</label>
+      <input type="text" id="input-keluar" placeholder="cth: B 1234 ABC"
+             class="w-full border border-bordercolor rounded-md px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-merah/40" />
+      <button id="btn-keluar" class="w-full mt-4 lg:mt-auto lg:pt-3">
+        <span class="block w-full py-2.5 rounded-md font-bold text-xs text-white bg-merah hover:bg-red-800 transition-colors">- Keluarkan</span>
+      </button>
+    </div>
+
+    <div class="bg-white border border-bordercolor rounded-2xl p-4 flex flex-col">
+      <div class="flex items-center gap-2 text-oranye font-bold text-sm mb-3">
+        <span class="inline-flex items-center justify-center w-6 h-[22px] rounded bg-oranyemuda text-xs">👥</span>Proses Antrian
+      </div>
+      <ul id="list-antrian" class="list-none m-0 p-1.5 bg-white rounded-md min-h-[100px] sm:min-h-[150px] max-h-[150px] overflow-y-auto text-xs flex-1"></ul>
+      <button id="btn-proses" class="w-full mt-3 lg:mt-auto lg:pt-3">
+        <span class="block w-full py-2.5 rounded-md font-bold text-xs text-white bg-oranye hover:bg-orange-700 transition-colors">→ Proses Berikutnya</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="bg-white border border-bordercolor rounded-2xl p-4 flex-1 flex flex-col min-h-0 pb-2">
+    <div class="flex justify-between items-center mb-3 flex-none gap-2">
+      <h2 class="text-sm font-bold m-0">Riwayat Transaksi</h2>
+      <button id="btn-unduh" class="border border-primary text-primary rounded-md px-3 sm:px-3.5 py-1.5 text-xs font-bold bg-white hover:bg-birumuda transition-colors whitespace-nowrap">⬇ Unduh Laporan</button>
+    </div>
+    <div class="flex-1 overflow-auto border border-bordercolor rounded max-h-[420px] lg:max-h-none">
+      <table class="w-full min-w-[680px] border-collapse text-[13px]">
+        <thead>
+          <tr>
+            <th class="sticky top-0 bg-primary text-white py-2.5 px-1.5 text-xs font-semibold">No</th>
+            <th class="sticky top-0 bg-primary text-white py-2.5 px-1.5 text-xs font-semibold">Jenis</th>
+            <th class="sticky top-0 bg-primary text-white py-2.5 px-1.5 text-xs font-semibold">Plat Nomor</th>
+            <th class="sticky top-0 bg-primary text-white py-2.5 px-1.5 text-xs font-semibold">Masuk</th>
+            <th class="sticky top-0 bg-primary text-white py-2.5 px-1.5 text-xs font-semibold">Keluar</th>
+            <th class="sticky top-0 bg-primary text-white py-2.5 px-1.5 text-xs font-semibold">Durasi</th>
+            <th class="sticky top-0 bg-primary text-white py-2.5 px-1.5 text-xs font-semibold">Biaya</th>
+            <th class="sticky top-0 bg-primary text-white py-2.5 px-1.5 text-xs font-semibold">Status</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-body">
+          <tr><td colspan="8" class="text-center text-gray-400 py-6">Belum ada riwayat transaksi</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script type="py">
+import time
+import io
+import asyncio
+from pyscript import document, window, when
+
+class NodeRiwayat:
+    # Membuat data transaksi kendaraan parkir
+    def __init__(self, jenis, plat_nomor, waktu_masuk):
+        self.jenis = jenis
+        self.plat_nomor = plat_nomor
+        self.waktu_masuk = waktu_masuk
+        self.waktu_keluar = "-"
+        self.durasi = "-"
+        self.biaya = "-"
+        self.status = "Parkir"
+        self.next = None
+
+class LinkedListRiwayat:
+    # Membuat linked list riwayat parkir
+    def __init__(self):
+        self.head = None
+        self.total_pendapatan = 0
+        self.total_kendaraan = 0
+
+    # Menambahkan transaksi baru ke riwayat
+    def tambah_transaksi(self, jenis, plat_nomor, waktu_masuk):
+        node_baru = NodeRiwayat(jenis, plat_nomor, waktu_masuk)
+        if self.head is None:
+            self.head = node_baru
+        else:
+            current = self.head
+            while current.next:
+                current = current.next
+            current.next = node_baru
+
+    # Mengambil seluruh data riwayat parkir
+    def get_semua_data(self):
+        data = []
+        current = self.head
+        no = 1
+        while current:
+            biaya = "-" if current.biaya == "-" else f"Rp{current.biaya:.0f}"
+            data.append((no, current.jenis, current.plat_nomor, current.waktu_masuk,
+                         current.waktu_keluar, current.durasi, biaya, current.status))
+            no += 1
+            current = current.next
+        return data
+
+    # Menghitung jumlah mobil dan motor yang masih parkir
+    def get_statistik(self):
+        total_mobil = 0
+        total_motor = 0
+        current = self.head
+        while current:
+            if current.status == "Parkir":
+                if current.jenis == "Mobil": total_mobil += 1
+                else: total_motor += 1
+            current = current.next
+        return total_mobil, total_motor
+
+    # Mengunduh riwayat transaksi ke file TXT (lewat unduhan browser)
+    def unduh_riwayat(self):
+        nama_file = f"Laporan_Parkir_{time.strftime('%Y-%m-%d')}.txt"
+        try:
+            file = io.StringIO()
+            file.write("="*88 + "\n")
+            file.write("                             RIWAYAT TRANSAKSI PARKIR HARIAN\n")
+            file.write("="*88 + "\n\n")
+            data = self.get_semua_data()
+            total_mobil = 0
+            total_motor = 0
+            if not data:
+                file.write("Belum ada riwayat transaksi.\n")
+            else:
+                file.write(f"{'No':<4} | {'Jenis':<6} | {'Plat Nomor':<12} | {'Masuk':<8} | {'Keluar':<8} | {'Durasi':<10} | {'Biaya':<10} | {'Status':<10}\n")
+                file.write("-" * 88 + "\n")
+                for baris in data:
+                    if baris[1] == "Mobil":
+                        total_mobil += 1
+                    else:
+                        total_motor += 1
+                    file.write(f"{baris[0]:<4} | {baris[1]:<6} | {baris[2]:<12} | {baris[3]:<8} | {baris[4]:<8} | {baris[5]:<10} | {baris[6]:<10} | {baris[7]:<10}\n")
+                file.write("-" * 88 + "\n")
+                file.write(f"Total Mobil Parkir : {total_mobil}\n")
+                file.write(f"Total Motor Parkir : {total_motor}\n")
+                file.write(f"Total Pendapatan : Rp{self.total_pendapatan:.2f}\n")
+            trigger_download(nama_file, file.getvalue())
+            return True, nama_file
+        except Exception as e:
+            return False, str(e)
+
+    # Memperbarui data kendaraan saat keluar parkir
+    def update_transaksi(self, plat_nomor, waktu_keluar, durasi, biaya):
+        current = self.head
+        while current:
+            if current.plat_nomor == plat_nomor and current.status == "Parkir":
+                current.waktu_keluar = waktu_keluar
+                current.durasi = durasi
+                current.biaya = biaya
+                current.status = "Selesai"
+                self.total_pendapatan += biaya
+                self.total_kendaraan += 1
+                return True, current
+            current = current.next
+        return False, None
+
+class AntrianParkir:
+    def __init__(self): # Membuat struktur antrian kendaraan
+        self.data = []
+    def append(self, item): self.data.append(item) # Menambahkan kendaraan ke antrian
+    def popleft(self): return self.data.pop(0) if self.data else None # Mengambil kendaraan pertama dari antrian
+    def __len__(self): return len(self.data) # Mengembalikan jumlah kendaraan dalam antrian
+    def __getitem__(self, index): return self.data[index] # Mengakses data antrian berdasarkan indeks
+    def __bool__(self): return len(self.data) > 0 # Mengecek apakah antrian masih berisi data
+
+class SistemParkir:
+    # Menginisialisasi sistem parkir
+    def __init__(self, jumlah_lantai, kapasitas_per_lantai, tarif_per_jam_mb, tarif_per_jam_mt):
+        self.lantai_parkir = [[] for _ in range(jumlah_lantai)]
+        self.kapasitas_lantai = kapasitas_per_lantai
+        self.antrian_masuk = AntrianParkir()
+        self.riwayat = LinkedListRiwayat()
+        self.tarif_mb = tarif_per_jam_mb
+        self.tarif_mt = tarif_per_jam_mt
+
+    # Menambahkan kendaraan ke antrian masuk
+    def kendaraan_datang(self, plat_nomor, jenis):
+        self.antrian_masuk.append({
+            'plat': plat_nomor,
+            'jenis': jenis
+        })
+
+    # Memproses kendaraan dari antrian ke slot parkir
+    def proses_antrian(self):
+        if not self.antrian_masuk:
+            return False, "Tidak ada kendaraan di antrian."
+
+        for i in range(len(self.lantai_parkir)):
+            if len(self.lantai_parkir[i]) < self.kapasitas_lantai:
+                kendaraan = self.antrian_masuk.popleft()
+
+                # Waktu mulai parkir = saat diproses
+                kendaraan["waktu_masuk"] = time.time()
+
+                self.lantai_parkir[i].append(kendaraan)
+
+                jam_masuk = time.strftime(
+                    "%H:%M:%S",
+                    time.localtime(kendaraan["waktu_masuk"])
+                )
+
+                self.riwayat.tambah_transaksi(
+                    kendaraan["jenis"],
+                    kendaraan["plat"],
+                    jam_masuk
+                )
+
+                return True, f"Kendaraan {kendaraan['plat']} parkir di Lantai {i + 1}."
+
+        return False, "Seluruh lantai parkir penuh! Kendaraan tertahan di antrian."
+
+    # Memproses kendaraan keluar dan menghitung biaya parkir
+    def kendaraan_keluar(self, plat_nomor):
+        for i in range(len(self.lantai_parkir)):
+            lantai = self.lantai_parkir[i]
+            if any(kendaraan['plat'] == plat_nomor for kendaraan in lantai):
+                stack_sementara = []
+                while lantai[-1]['plat'] != plat_nomor:
+                    stack_sementara.append(lantai.pop())
+
+                k_keluar = lantai.pop()
+                waktu_keluar = time.time()
+                durasi_detik = max(1, int(waktu_keluar - k_keluar['waktu_masuk']))
+                durasi_menit = durasi_detik / 60
+
+                tarif = self.tarif_mb if k_keluar['jenis'] == 'Mobil' else self.tarif_mt
+                if durasi_menit <= 1:
+                    biaya_total = tarif
+                else:
+                    biaya_total = int(durasi_menit+1) * tarif
+
+                jam_keluar = time.strftime("%H:%M:%S", time.localtime(waktu_keluar))
+                _, data_transaksi = self.riwayat.update_transaksi(plat_nomor, jam_keluar, f"{durasi_menit:.2f} Jam", biaya_total)
+
+                while stack_sementara:
+                    lantai.append(stack_sementara.pop())
+                return True, data_transaksi
+
+        return False, None
+
+def trigger_download(filename, content):
+    a = document.createElement("a")
+    href = "data:text/plain;charset=utf-8," + window.encodeURIComponent(content)
+    a.setAttribute("href", href)
+    a.setAttribute("download", filename)
+    a.style.display = "none"
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+
+parkir = SistemParkir(jumlah_lantai=3, kapasitas_per_lantai=3,
+                       tarif_per_jam_mb=5000, tarif_per_jam_mt=2000)
+
+def render_cards():
+    total_mobil, total_motor = parkir.riwayat.get_statistik()
+    isi_total = sum(len(lantai) for lantai in parkir.lantai_parkir)
+    kapasitas_max = parkir.kapasitas_lantai * len(parkir.lantai_parkir)
+
+    document.getElementById("val-mobil").innerText = str(total_mobil)
+    document.getElementById("val-motor").innerText = str(total_motor)
+    document.getElementById("val-pendapatan").innerText = f"Rp{parkir.riwayat.total_pendapatan:,.0f}"
+    document.getElementById("val-slot").innerText = f"{kapasitas_max - isi_total} / {kapasitas_max}"
+
+def render_lantai():
+    html = ""
+    for i, lantai in enumerate(parkir.lantai_parkir):
+        html += (
+            '<div class="flex-1 bg-gray-50 border border-bordercolor rounded-lg p-2.5">'
+            f'<div class="text-center text-sm font-bold mb-3">Lantai {i + 1}</div>'
+        )
+        for j in range(parkir.kapasitas_lantai):
+            data = lantai[j] if j < len(lantai) else None
+            if data:
+                bg = "bg-primary" if data["jenis"] == "Mobil" else "bg-hijau"
+                badge_color = "text-primary" if data["jenis"] == "Mobil" else "text-hijau"
+                icon = "🚗" if data["jenis"] == "Mobil" else "🏍️"
+                html += (
+                    f'<div class="relative rounded-md min-h-[60px] mb-2.5 last:mb-0 flex items-center '
+                    f'justify-center gap-2 p-2 text-white {bg}">'
+                    f'<span class="absolute top-2 left-2 bg-white {badge_color} text-[10px] font-bold '
+                    f'rounded w-[18px] h-[18px] flex items-center justify-center">{j + 1}</span>'
+                    f'<span class="text-base">{icon}</span>'
+                    f'<div class="flex flex-col leading-tight">'
+                    f'<b class="text-xs">{data["plat"]}</b><small class="text-[10px] opacity-90">{data["jenis"]}</small>'
+                    f'</div></div>'
+                )
+            else:
+                html += (
+                    '<div class="relative rounded-md min-h-[60px] mb-2.5 last:mb-0 bg-kosong flex items-center justify-center">'
+                    f'<span class="absolute top-2 left-2 bg-white text-gray-400 text-[10px] font-bold rounded '
+                    f'w-[18px] h-[18px] flex items-center justify-center">{j + 1}</span></div>'
+                )
+        html += "</div>"
+    document.getElementById("lantai-container").innerHTML = html
+
+def render_antrian():
+    html = ""
+    for i, k in enumerate(parkir.antrian_masuk):
+        icon = "🚗" if k["jenis"] == "Mobil" else "🏍️"
+        html += f'<li class="py-1 px-1">{i + 1}. {icon} {k["plat"]}</li>'
+    document.getElementById("list-antrian").innerHTML = html
+
+def render_tabel():
+    data = parkir.riwayat.get_semua_data()
+    if not data:
+        html = '<tr><td colspan="8" class="text-center text-gray-400 py-6">Belum ada riwayat transaksi</td></tr>'
+    else:
+        html = ""
+        for baris in reversed(data):
+            status = baris[7]
+            if status == "Selesai":
+                status_html = '<span class="text-hijau font-semibold">🟢 Selesai</span>'
+            else:
+                status_html = '<span class="text-oranye font-semibold">🟠 Parkir</span>'
+            sel = "".join(
+                f'<td class="text-center border-b border-bordercolor py-2.5 px-1.5">{v}</td>' for v in baris[:7]
+            )
+            html += f'<tr>{sel}<td class="text-center border-b border-bordercolor py-2.5 px-1.5">{status_html}</td></tr>'
+    document.getElementById("tabel-body").innerHTML = html
+
+def refresh_dashboard():
+    render_cards()
+    render_lantai()
+    render_antrian()
+    render_tabel()
+
+@when("click", "#btn-masuk")
+def action_masuk(event):
+    input_plat = document.getElementById("input-masuk")
+    plat = input_plat.value.strip().upper()
+    if not plat:
+        window.alert("Peringatan: Plat nomor kosong!")
+        return
+    jenis_terpilih = document.querySelector('input[name="jenis"]:checked')
+    jenis = jenis_terpilih.value if jenis_terpilih else "Mobil"
+    parkir.kendaraan_datang(plat, jenis)
+    input_plat.value = ""
+    refresh_dashboard()
+
+@when("click", "#btn-proses")
+def action_proses(event):
+    sukses, pesan = parkir.proses_antrian()
+    if not sukses:
+        window.alert(pesan)
+    refresh_dashboard()
+
+@when("click", "#btn-keluar")
+def action_keluar(event):
+    input_plat = document.getElementById("input-keluar")
+    plat = input_plat.value.strip().upper()
+    if not plat:
+        window.alert("Peringatan: Plat nomor kosong!")
+        return
+    sukses, data = parkir.kendaraan_keluar(plat)
+    if sukses:
+        window.alert(f"Kendaraan {plat} keluar.\nBiaya: Rp{data.biaya}")
+    else:
+        window.alert(f"Kendaraan {plat} tidak ditemukan di area parkir.")
+    input_plat.value = ""
+    refresh_dashboard()
+
+@when("click", "#btn-unduh")
+def action_unduh(event):
+    sukses, pesan = parkir.riwayat.unduh_riwayat()
+    if sukses:
+        window.alert(f"Laporan diunduh: {pesan}")
+    else:
+        window.alert(f"Gagal mengunduh laporan:\n{pesan}")
+
+async def update_waktu():
+    while True:
+        teks = time.strftime("%H:%M:%S\n%A, %d %b %Y")
+        document.getElementById("jam-box").innerText = teks
+        await asyncio.sleep(1)
+
+refresh_dashboard()
+asyncio.ensure_future(update_waktu())
+</script>
+
+</body>
+</html>
